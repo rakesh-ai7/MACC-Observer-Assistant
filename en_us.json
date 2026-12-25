@@ -1,0 +1,12 @@
+{
+  "category.macc_observer_assistant": "MACC Observer Assistant",
+  "key.macc_observer_assistant.toggle": "Toggle smart placement",
+  "key.macc_observer_assistant.next": "Next direction",
+  "key.macc_observer_assistant.prev": "Previous direction",
+  "key.macc_observer_assistant.vanilla": "Restore vanilla placement",
+  "key.macc_observer_assistant.ghost": "Toggle ghost preview",
+  "key.macc_observer_assistant.mode": "Manual / Automatic",
+  "key.macc_observer_assistant.modifier": "Scroll-rotate modifier",
+  "key.macc_observer_assistant.selector": "Direction selector",
+  "key.macc_observer_assistant.config": "Open settings"
+}

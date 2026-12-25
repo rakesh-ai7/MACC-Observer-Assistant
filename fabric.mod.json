@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "macc_observer_assistant",
+  "version": "${version}",
+  "name": "MACC Observer Assistant",
+  "description": "Directional placement with ghost preview.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.macc.observer.MaccObserverAssistant"],
+    "client": ["com.macc.observer.MaccObserverClient"]
+  },
+  "mixins": ["macc_observer_assistant.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21", "java": ">=21", "fabric-api": "*" }
+}
