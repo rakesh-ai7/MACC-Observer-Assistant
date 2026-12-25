@@ -1,0 +1,82 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Organize project files
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          res=src/main/resources
+          lang=$res/assets/macc_observer_assistant/lang
+          for f in *.java; do
+            pkg=$(sed -n 's/^package \([a-z_.]*\);.*/\1/p' "$f")
+            test -n "$pkg"
+            dir=src/main/java/${pkg//.//}
+            mkdir -p "$dir"
+            mv "$f" "$dir/"
+          done
+          mkdir -p $res $lang gradle/wrapper
+          for f in fabric.mod.json macc_observer_assistant.mixins.json; do
+            if [ -f "$f" ]; then mv "$f" $res/; fi
+          done
+          if [ -f en_us.json ]; then mv en_us.json $lang/; fi
+          for f in gradle-wrapper.jar gradle-wrapper.properties; do
+            if [ -f "$f" ]; then mv "$f" gradle/wrapper/; fi
+          done
+          rm -f build.yml
+          chmod +x gradlew
+
+      - name: Save the new structure
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git update-index --chmod=+x gradlew
+          if ! git diff --cached --quiet; then
+            git commit -m "Organize Fabric project structure"
+            git push
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build
+        run: |
+          set -o pipefail
+          ./gradlew build --no-configuration-cache 2>&1 | tee build.log
+
+      - name: Show errors
+        if: failure()
+        run: |
+          {
+            echo '```'
+            grep -E -A4 'error:|What went wrong|FAILED' build.log | head -150
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check JAR contents
+        run: |
+          jar=build/libs/macc_observer_assistant-2.0.0.jar
+          unzip -l "$jar" > list.txt
+          for f in fabric.mod.json macc_observer_assistant.mixins.json \
+              assets/macc_observer_assistant/lang/en_us.json \
+              com/macc/observer/MaccObserverAssistant.class \
+              com/macc/observer/MaccObserverClient.class; do
+            grep -q "$f" list.txt || { echo "Missing $f"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: build/libs/macc_observer_assistant-2.0.0.jar
